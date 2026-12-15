@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent-Driven Deploy · CI/CD by AI</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◆</span>
+        <h1>Agent-Driven Deploy</h1>
+        <span class="tagline">把 CI/CD 从固定 pipeline 改成 agent-driven workflow</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-mode="pipeline">🚀 Pipeline 模式 (v2)</button>
+        <button class="tab" data-mode="agent">🧠 自由形态 (v1)</button>
+      </div>
+      <div class="meta">
+        <span id="status" class="status idle">● 待命</span>
+      </div>
+    </header>
+
+    <!-- ============================ PIPELINE MODE (v2) ============================ -->
+    <main id="mode-pipeline" class="layout mode-active">
+      <!-- LEFT: repo input + presets -->
+      <section class="panel input-panel">
+        <h2>仓库 → 生产</h2>
+        <label class="field-label">仓库 URL 或本地路径</label>
+        <input id="repo-input" type="text" placeholder="ci-hello   或   https://github.com/foo/bar.git" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">服务名</label>
+            <input id="service-input" type="text" placeholder="自动从仓库名提取" />
+          </div>
+          <div>
+            <label class="field-label">环境</label>
+            <select id="env-input">
+              <option value="dev">dev</option>
+              <option value="staging">staging (k8s mock)</option>
+              <option value="prod">prod (k8s mock)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="deploy-btn" class="btn primary">▶ Deploy</button>
+          <button id="cancel-btn" class="btn ghost" disabled>■ 取消</button>
+          <button id="clear-pipeline-btn" class="btn ghost">清空</button>
+        </div>
+
+        <h3>预设仓库</h3>
+        <div id="pipeline-presets" class="scenarios"></div>
+
+        <h3>架构说明</h3>
+        <p class="hint">
+          每次部署走 <strong>6 个阶段</strong>：clone → detect → build → push → deploy → verify。
+          失败时自动反向回滚。Detector 自动识别语言/框架/Dockerfile，决定 build 与 deploy 策略。
+        </p>
+      </section>
+
+      <!-- RIGHT: pipeline visualization + event log -->
+      <section class="panel feed-panel">
+        <div id="pipeline-viz" class="pipeline-viz">
+          <!-- stages rendered here as cards -->
+        </div>
+
+        <div class="feed-header" style="margin-top: 14px;">
+          <h2>事件流</h2>
+          <div class="legend">
+            <span class="dot stage_done"></span> 阶段完成
+            <span class="dot stage_failed"></span> 失败
+            <span class="dot stage_log"></span> 日志
+            <span class="dot pipeline_done"></span> 总结
+          </div>
+        </div>
+        <div id="pipeline-feed" class="feed">
+          <div class="placeholder">
+            <p>左侧选个"预设仓库" → 点 Deploy。</p>
+            <p>上方进度条会显示每个阶段（clone / detect / build / push / deploy / verify）的实时状态。</p>
+          </div>
+        </div>
+        <footer class="feed-footer">
+          <span id="pipeline-summary"></span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- ============================ AGENT MODE (v1) ============================ -->
+    <main id="mode-agent" class="layout">
+      <section class="panel input-panel">
+        <h2>任务输入</h2>
+        <textarea
+          id="task-input"
+          rows="6"
+          placeholder="用一句话告诉 agent 你想干什么。例如：&#10;部署 ci-hello 到本地 docker，端口 8000，最后健康检查。"
+        ></textarea>
+        <div class="row">
+          <button id="run-btn" class="btn primary">▶ 让 Agent 干活</button>
+          <button id="stop-btn" class="btn ghost" disabled>■ 停止</button>
+          <button id="clear-btn" class="btn ghost">清空日志</button>
+        </div>
+
+        <h3>预设场景</h3>
+        <div id="scenarios" class="scenarios"></div>
+
+        <h3>Agent 拥有的工具</h3>
+        <div id="tools" class="tools"></div>
+      </section>
+
+      <section class="panel feed-panel">
+        <div class="feed-header">
+          <h2>实时执行流</h2>
+          <div class="legend">
+            <span class="dot think"></span> 思考
+            <span class="dot tool"></span> 工具调用
+            <span class="dot result"></span> 工具结果
+            <span class="dot final"></span> 最终答案
+          </div>
+        </div>
+        <div id="feed" class="feed">
+          <div class="placeholder">
+            <p>点击左侧"预设场景"，或自己输入任务，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 运行。</p>
+          </div>
+        </div>
+        <footer class="feed-footer">
+          <span id="trace-info"></span>
+        </footer>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
